@@ -1,0 +1,6 @@
+{
+  "appId": "com.yourname.luckydraw",
+  "appName": "LuckyDrawApp",
+  "webDir": "dist",
+  "bundledWebRuntime": false
+}

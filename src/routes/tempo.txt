@@ -1,0 +1,116 @@
+<script>
+  import { onMount } from 'svelte';
+
+  const API = 'http://localhost:3000/api/users';
+
+  let users = [];
+  let name = '';
+  let email = '';
+  let editId = null; // tracks which user is being edited
+  let loading = false;
+  let error = '';
+
+  // Load all users
+  async function loadUsers() {
+    try {
+      loading = true;
+      const res = await fetch(API);
+      if (!res.ok) throw new Error('Failed to fetch users');
+      users = await res.json();
+    } catch (err) {
+      error = err.message;
+    } finally {
+      loading = false;
+    }
+  }
+
+  // Add or Update a user
+  async function saveUser() {
+    if (!name || !email) return;
+
+    try {
+      if (editId) {
+        // Update user
+        const res = await fetch(API, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ id: editId, name, email })
+        });
+        if (!res.ok) throw new Error('Failed to update user');
+        editId = null;
+      } else {
+        // Add user
+        const res = await fetch(API, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ name, email })
+        });
+        if (!res.ok) throw new Error('Failed to add user');
+      }
+      name = '';
+      email = '';
+      await loadUsers();
+    } catch (err) {
+      error = err.message;
+    }
+  }
+
+  // Delete a user
+  async function deleteUser(id) {
+    try {
+      const res = await fetch(API, {
+        method: 'DELETE',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id })
+      });
+      if (!res.ok) throw new Error('Failed to delete user');
+      await loadUsers();
+    } catch (err) {
+      error = err.message;
+    }
+  }
+
+  // Edit a user
+  function editUser(user) {
+    name = user.name;
+    email = user.email;
+    editId = user.id;
+  }
+
+  onMount(loadUsers);
+</script>
+
+<h1>SvelteKit + Next.js SQLite CRUD 🦏</h1>
+
+{#if error}
+  <div style="color:red">{error}</div>
+{/if}
+
+<div style="margin-bottom:1rem;">
+  <input placeholder="Name" bind:value={name} />
+  <input placeholder="Email" bind:value={email} />
+  <button on:click={saveUser}>{editId ? 'Update User' : 'Add User'}</button>
+</div>
+
+{#if loading}
+  <p>Loading users...</p>
+{:else}
+  <ul>
+    {#each users as user}
+      <li>
+        {user.name} - {user.email}
+        <button on:click={() => editUser(user)}>✏️</button>
+        <button on:click={() => deleteUser(user.id)}>❌</button>
+      </li>
+    {/each}
+  </ul>
+{/if}
+
+<style>
+  h1 { font-size: 1.6rem; margin-bottom: 1rem; }
+  input { margin: 4px; padding: 6px; border: 1px solid #aaa; border-radius: 4px; }
+  button { margin: 4px; padding: 6px 10px; border: none; background: #6200ee; color: white; border-radius: 4px; cursor: pointer; }
+  button:hover { background: #3700b3; }
+  ul { list-style: none; padding: 0; }
+  li { margin: 6px 0; }
+</style>
