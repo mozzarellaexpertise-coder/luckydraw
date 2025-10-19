@@ -1,12 +1,9 @@
-import adapter from '@sveltejs/adapter-static';
+import adapter from '@sveltejs/adapter-vercel';
+import sveltePreprocess from 'svelte-preprocess';
 
 export default {
+  preprocess: sveltePreprocess(),
   kit: {
-    adapter: adapter({
-      pages: 'dist',
-      assets: 'dist',
-      fallback: 'index.html', // <--- this enables SPA mode
-      strict: false          // <--- ignore dynamic route errors
-    })
+    adapter: adapter(),
   }
 };

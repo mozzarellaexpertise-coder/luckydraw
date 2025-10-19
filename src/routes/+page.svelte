@@ -183,11 +183,80 @@
 </main>
 
 <style>
-  main { display:flex; flex-direction:column; align-items:center; font-family:monospace; padding:1rem; background:#000; color:#ddd; min-height:100vh;}
-  .flash-number { font-size:6vw; font-weight:bold; color:#fffa00; text-shadow:0 0 10px #fffa00,0 0 20px #fffa00; margin:1rem 0; }
-  .row { display:flex; flex-wrap:wrap; justify-content:center; gap:4px; margin:4px 0; }
-  .cell { min-width:20px; min-height:20px; color:#fff; border-radius:4px; border:none; cursor:pointer; font-family:monospace; transition: transform 0.15s; }
-  .cell:hover { transform:scale(1.1); }
-  .cell:disabled { opacity:0.45; cursor:not-allowed; }
-  .status-message { margin-top:12px; font-size:18px; min-height:24px; text-align:center; }
+  /* 🦏 Global layout */
+  main {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    font-family: monospace;
+    padding: calc(1rem + env(safe-area-inset-top)) 1rem 1rem 1rem;
+    background: #000;
+    color: #ddd;
+    min-height: 100vh;
+    box-sizing: border-box;
+  }
+
+  h2 {
+    font-size: clamp(16px, 4vw, 22px);
+    text-align: center;
+    word-wrap: break-word;
+    margin-bottom: 0.5rem;
+  }
+
+  .flash-number {
+    font-size: clamp(28px, 6vw, 48px);
+    font-weight: bold;
+    color: #fffa00;
+    text-shadow: 0 0 10px #fffa00, 0 0 20px #fffa00;
+    margin: 0.8rem 0;
+    min-height: 10vw; /* prevents layout jump when number changes */
+  }
+
+  .row {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 4px;
+    margin: 4px 0;
+  }
+
+  /* 🧩 Responsive button cells */
+  .cell {
+    width: 8vw;
+    height: 8vw;
+    min-width: 32px;
+    min-height: 32px;
+    color: #fff;
+    border-radius: 4px;
+    border: none;
+    cursor: pointer;
+    font-family: monospace;
+    font-size: clamp(12px, 3vw, 18px);
+    transition: transform 0.15s, box-shadow 0.15s;
+  }
+
+  .cell:hover {
+    transform: scale(1.1);
+  }
+
+  .cell:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  .status-message {
+    margin-top: 12px;
+    font-size: clamp(14px, 2.5vw, 18px);
+    min-height: 24px;
+    text-align: center;
+  }
+
+  /* 🧭 Text scaling & viewport fixes for Android */
+  html, body {
+    -webkit-text-size-adjust: none;
+    font-size: 16px;
+    margin: 0;
+    padding: 0;
+  }
 </style>
